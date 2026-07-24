@@ -14,16 +14,259 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          counselor_id: string
+          created_at: string
+          duration_minutes: number
+          id: string
+          reason: string | null
+          scheduled_at: string
+          status: string
+          student_id: string
+        }
+        Insert: {
+          counselor_id: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          reason?: string | null
+          scheduled_at: string
+          status?: string
+          student_id: string
+        }
+        Update: {
+          counselor_id?: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          reason?: string | null
+          scheduled_at?: string
+          status?: string
+          student_id?: string
+        }
+        Relationships: []
+      }
+      assessments: {
+        Row: {
+          answers: Json
+          created_at: string
+          id: string
+          score: number
+          severity: string
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          score: number
+          severity: string
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          score?: number
+          severity?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      feedback: {
+        Row: {
+          appointment_id: string | null
+          comment: string | null
+          counselor_id: string | null
+          created_at: string
+          id: string
+          rating: number
+          student_id: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          comment?: string | null
+          counselor_id?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          student_id: string
+        }
+        Update: {
+          appointment_id?: string | null
+          comment?: string | null
+          counselor_id?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mood_entries: {
+        Row: {
+          id: string
+          logged_at: string
+          mood: number
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          logged_at?: string
+          mood: number
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          logged_at?: string
+          mood?: number
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          program: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id: string
+          program?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          program?: string | null
+        }
+        Relationships: []
+      }
+      resources: {
+        Row: {
+          category: string
+          content: string | null
+          created_at: string
+          description: string
+          id: string
+          is_emergency: boolean
+          read_time_minutes: number | null
+          title: string
+        }
+        Insert: {
+          category: string
+          content?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          is_emergency?: boolean
+          read_time_minutes?: number | null
+          title: string
+        }
+        Update: {
+          category?: string
+          content?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          is_emergency?: boolean
+          read_time_minutes?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
+      session_notes: {
+        Row: {
+          appointment_id: string | null
+          content: string
+          counselor_id: string
+          created_at: string
+          id: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          content: string
+          counselor_id: string
+          created_at?: string
+          id?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          content?: string
+          counselor_id?: string
+          created_at?: string
+          id?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_notes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "student" | "counselor" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +393,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["student", "counselor", "admin"],
+    },
   },
 } as const
