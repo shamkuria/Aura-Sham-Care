@@ -15,6 +15,23 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminPage() {
   const since = startOfDay(subDays(new Date(), 29)).toISOString();
+  const qc = useQueryClient();
+
+  const changeRole = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
+      // Replace the user's role row(s) with the chosen role.
+      const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
+      if (delErr) throw delErr;
+      const { error: insErr } = await supabase.from("user_roles").insert({ user_id: userId, role });
+      if (insErr) throw insErr;
+    },
+    onSuccess: () => {
+      toast.success("Role updated");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e: any) => toast.error(e.message ?? "Could not update role"),
+  });
+
 
   const { data: users = [] } = useQuery({
     queryKey: ["admin-users"],
