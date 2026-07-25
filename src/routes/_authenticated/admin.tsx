@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { format, subDays, startOfDay } from "date-fns";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { toast } from "sonner";
+import type { Database } from "@/integrations/supabase/types";
+
+type AppRole = Database["public"]["Enums"]["app_role"];
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
@@ -11,6 +15,23 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminPage() {
   const since = startOfDay(subDays(new Date(), 29)).toISOString();
+  const qc = useQueryClient();
+
+  const changeRole = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
+      // Replace the user's role row(s) with the chosen role.
+      const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
+      if (delErr) throw delErr;
+      const { error: insErr } = await supabase.from("user_roles").insert({ user_id: userId, role });
+      if (insErr) throw insErr;
+    },
+    onSuccess: () => {
+      toast.success("Role updated");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e: any) => toast.error(e.message ?? "Could not update role"),
+  });
+
 
   const { data: users = [] } = useQuery({
     queryKey: ["admin-users"],
@@ -135,15 +156,22 @@ function AdminPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-semibold">All users</h2>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-semibold">User management</h2>
+              <p className="text-sm text-muted-foreground">
+                Promote students to counselor or administrator. Only admins can change roles.
+              </p>
+            </div>
+          </div>
           <div className="rounded-2xl border border-border bg-surface overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>
                   <th className="text-left px-5 py-3 font-medium">Name</th>
                   <th className="text-left px-5 py-3 font-medium">Email</th>
-                  <th className="text-left px-5 py-3 font-medium">Role</th>
                   <th className="text-left px-5 py-3 font-medium">Joined</th>
+                  <th className="text-left px-5 py-3 font-medium">Role</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -151,13 +179,25 @@ function AdminPage() {
                   <tr key={`${u.user_id}-${u.role}`}>
                     <td className="px-5 py-3">{u.profiles?.full_name || "—"}</td>
                     <td className="px-5 py-3 text-muted-foreground">{u.profiles?.email || "—"}</td>
-                    <td className="px-5 py-3">
-                      <span className="text-[10px] font-mono uppercase tracking-widest bg-accent text-accent-foreground rounded px-2 py-1">
-                        {u.role}
-                      </span>
-                    </td>
                     <td className="px-5 py-3 text-muted-foreground">
                       {u.profiles?.created_at ? format(new Date(u.profiles.created_at), "MMM d, yyyy") : "—"}
+                    </td>
+                    <td className="px-5 py-3">
+                      <select
+                        value={u.role}
+                        disabled={changeRole.isPending}
+                        onChange={(e) => {
+                          const next = e.target.value as AppRole;
+                          if (next === u.role) return;
+                          if (!confirm(`Change ${u.profiles?.full_name || "this user"} to ${next}?`)) return;
+                          changeRole.mutate({ userId: u.user_id, role: next });
+                        }}
+                        className="text-xs font-mono uppercase tracking-widest bg-accent text-accent-foreground rounded px-2 py-1 border border-transparent focus:border-primary outline-none"
+                      >
+                        <option value="student">student</option>
+                        <option value="counselor">counselor</option>
+                        <option value="admin">admin</option>
+                      </select>
                     </td>
                   </tr>
                 ))}
