@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { format, subDays, startOfDay } from "date-fns";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
@@ -16,14 +20,13 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminPage() {
   const since = startOfDay(subDays(new Date(), 29)).toISOString();
   const qc = useQueryClient();
+  const [counselorEmail, setCounselorEmail] = useState("");
+  const [counselorName, setCounselorName] = useState("");
 
   const changeRole = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
-      // Replace the user's role row(s) with the chosen role.
-      const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
-      if (delErr) throw delErr;
-      const { error: insErr } = await supabase.from("user_roles").insert({ user_id: userId, role });
-      if (insErr) throw insErr;
+      const { error } = await supabase.rpc("set_user_role", { _user_id: userId, _role: role });
+      if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Role updated");
@@ -32,6 +35,40 @@ function AdminPage() {
     onError: (e: any) => toast.error(e.message ?? "Could not update role"),
   });
 
+
+  const provisionCounselorMutation = useMutation({
+    mutationFn: async ({ email, fullName }: { email: string; fullName: string }) => {
+      // Generate a temporary password for the counselor
+      const tempPassword = Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)))
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 16);
+
+      // Call the database RPC directly — no service role key or emails needed
+      const { data, error } = await supabase.rpc("provision_counselor_account", {
+        _email: email,
+        _full_name: fullName || email.split("@")[0],
+        _password: tempPassword,
+      });
+
+      if (error) throw error;
+      const alreadyExisted = (data as any)?.already_existed;
+      return { password: alreadyExisted ? null : tempPassword, alreadyExisted };
+    },
+    onSuccess: (result) => {
+      if (result.alreadyExisted) {
+        toast.success("User already existed — their role has been updated to counselor.");
+      } else {
+        toast.success(
+          `Counselor account created. They can sign in with the temporary password: ${result.password}`,
+        );
+      }
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      setCounselorEmail("");
+      setCounselorName("");
+    },
+    onError: (e: any) => toast.error(e.message ?? "Could not provision counselor"),
+  });
 
   const { data: users = [] } = useQuery({
     queryKey: ["admin-users"],
@@ -160,10 +197,43 @@ function AdminPage() {
             <div>
               <h2 className="font-semibold">User management</h2>
               <p className="text-sm text-muted-foreground">
-                Promote students to counselor or administrator. Only admins can change roles.
+                Add counselors directly and promote existing users to counselor or administrator.
               </p>
             </div>
           </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              provisionCounselorMutation.mutate({ email: counselorEmail, fullName: counselorName });
+            }}
+            className="rounded-2xl border border-border bg-surface p-4 flex flex-col gap-3 md:flex-row md:items-end"
+          >
+            <div className="flex-1 space-y-1.5">
+              <Label htmlFor="counselor-name">Counselor name</Label>
+              <Input
+                id="counselor-name"
+                value={counselorName}
+                onChange={(e) => setCounselorName(e.target.value)}
+                placeholder="Alex Morgan"
+              />
+            </div>
+            <div className="flex-1 space-y-1.5">
+              <Label htmlFor="counselor-email">Email</Label>
+              <Input
+                id="counselor-email"
+                type="email"
+                value={counselorEmail}
+                onChange={(e) => setCounselorEmail(e.target.value)}
+                placeholder="counselor@campus.edu"
+                required
+              />
+            </div>
+            <Button type="submit" disabled={provisionCounselorMutation.isPending}>
+              {provisionCounselorMutation.isPending ? "Provisioning…" : "Add counselor"}
+            </Button>
+          </form>
+
           <div className="rounded-2xl border border-border bg-surface overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">

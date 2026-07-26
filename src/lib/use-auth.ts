@@ -53,7 +53,24 @@ export function useRole(userId: string | undefined) {
         .limit(1)
         .maybeSingle();
       if (error) throw error;
-      return (data?.role as AppRole) ?? "student";
+      if (data?.role) {
+        return data.role as AppRole;
+      }
+
+      const { data: userData } = await supabase.auth.getUser();
+      const metadataRole = (userData.user?.user_metadata?.role ?? userData.user?.app_metadata?.role ?? "") as
+        | AppRole
+        | undefined;
+
+      if (metadataRole && metadataRole !== "student") {
+        try {
+          await supabase.rpc("set_user_role", { _user_id: userId!, _role: metadataRole });
+        } catch {
+          // Ignore sync failures and fall back to the metadata role for UI access.
+        }
+      }
+
+      return metadataRole ?? "student";
     },
   });
 }

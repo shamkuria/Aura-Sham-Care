@@ -1,0 +1,20 @@
+{
+  "name": "Aura Care",
+  "short_name": "Aura",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.svg?v=2",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.ico?v=2",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
