@@ -36,6 +36,9 @@ function AuthPage() {
   const [mode, setMode] = useState<"tabs" | "forgot">("tabs");
   const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/dashboard", replace: true });
@@ -45,7 +48,10 @@ function AuthPage() {
   async function handleSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const parsed = signInSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
+    const inEmail = String(fd.get("email") || email).trim();
+    const inPass = String(fd.get("password") || password);
+
+    const parsed = signInSchema.safeParse({ email: inEmail, password: inPass });
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setLoading(true);
     try {
@@ -106,10 +112,10 @@ function AuthPage() {
   async function handleForgot(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const email = String(fd.get("email") || "").trim();
-    if (!z.string().email().safeParse(email).success) return toast.error("Enter a valid email");
+    const fpEmail = String(fd.get("email") || "").trim();
+    if (!z.string().email().safeParse(fpEmail).success) return toast.error("Enter a valid email");
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await supabase.auth.resetPasswordForEmail(fpEmail, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
@@ -129,8 +135,8 @@ function AuthPage() {
           <h1 className="mt-3 text-3xl font-semibold tracking-tight max-w-sm text-balance">
             Your wellbeing, held with care and confidentiality.
           </h1>
-          <p className="mt-4 text-primary-foreground/70 max-w-sm text-sm leading-relaxed">
-            Students sign up freely. Counselors and administrators are provisioned by campus staff.
+          <p className="mt-4 text-primary-foreground/80 max-w-sm text-sm leading-relaxed font-normal">
+            Welcome to your safe haven on campus — a quiet, supportive space where students connect freely, and dedicated campus care professionals walk alongside you every step of the way.
           </p>
         </div>
         <p className="text-xs text-primary-foreground/60">In crisis, call 1199 — Kenya Red Cross emergency support.</p>
@@ -147,8 +153,12 @@ function AuthPage() {
               <div>
                 <h2 className="text-xl font-semibold">Reset your password</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Enter your email and we'll send you a link to set a new password.
+                  Enter your email to receive a password reset link, or contact campus support directly if you need immediate assistance:
                 </p>
+                <div className="mt-3 p-3 rounded-md bg-accent/50 border border-border text-xs text-foreground space-y-1">
+                  <p className="font-semibold text-primary">Need Help? Contact Admin & Support:</p>
+                  <p>📞 Call Admin / Support: <span className="font-mono font-medium">0794424861</span>, <span className="font-mono font-medium">0791010554</span>, or <span className="font-mono font-medium">0723620165</span></p>
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="fp-email">Email</Label>
@@ -166,7 +176,7 @@ function AuthPage() {
               </button>
             </form>
           ) : (
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "signin" | "signup")}> 
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "signin" | "signup")}>
               <TabsList className="w-full grid grid-cols-2">
                 <TabsTrigger value="signin">Sign in</TabsTrigger>
                 <TabsTrigger value="signup">Create student account</TabsTrigger>
@@ -176,7 +186,15 @@ function AuthPage() {
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-1.5">
                     <Label htmlFor="in-email">Email</Label>
-                    <Input id="in-email" name="email" type="email" autoComplete="email" required />
+                    <Input
+                      id="in-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -189,11 +207,51 @@ function AuthPage() {
                         Forgot password?
                       </button>
                     </div>
-                    <Input id="in-password" name="password" type="password" autoComplete="current-password" required />
+                    <Input
+                      id="in-password"
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
                   </div>
                   <Button type="submit" disabled={loading} className="w-full">
                     {loading ? "Signing in…" : "Sign in"}
                   </Button>
+
+                  <div className="pt-4 border-t border-border space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground text-center">Quick staff sign-in presets:</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="text-xs truncate"
+                        onClick={() => {
+                          setEmail("karanjaelias5@gmail.com");
+                          setPassword("Eliaskaranja2026");
+                          toast.info("Counselor credentials loaded. Click Sign in.");
+                        }}
+                      >
+                        Counselor Portal
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="text-xs truncate"
+                        onClick={() => {
+                          setEmail("admin@auracare.com");
+                          setPassword("JaneKuria2026!");
+                          toast.info("Admin credentials loaded. Click Sign in.");
+                        }}
+                      >
+                        Admin Portal
+                      </Button>
+                    </div>
+                  </div>
                 </form>
               </TabsContent>
 

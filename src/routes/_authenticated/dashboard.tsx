@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,16 @@ function DashboardPage() {
   const { user } = useSession();
   const { data: profile } = useProfile(user?.id);
   const { data: role } = useRole(user?.id);
+  const navigate = useNavigate();
   const qc = useQueryClient();
+
+  useEffect(() => {
+    if (role === "counselor") {
+      navigate({ to: "/counselor", replace: true });
+    } else if (role === "admin") {
+      navigate({ to: "/admin", replace: true });
+    }
+  }, [role, navigate]);
 
   const since = startOfDay(subDays(new Date(), 13)).toISOString();
 
@@ -46,15 +56,26 @@ function DashboardPage() {
     queryKey: ["next-appt", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: raw, error } = await supabase
         .from("appointments")
-        .select("id, scheduled_at, status, counselor_id, profiles:profiles!appointments_counselor_id_fkey(full_name)")
+        .select("id, scheduled_at, status, counselor_id")
         .gte("scheduled_at", new Date().toISOString())
         .order("scheduled_at", { ascending: true })
         .limit(1)
         .maybeSingle();
       if (error && error.code !== "PGRST116") throw error;
-      return data;
+      if (!raw) return null;
+
+      const { data: counselorProfile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", raw.counselor_id)
+        .maybeSingle();
+
+      return {
+        ...raw,
+        profiles: counselorProfile || { full_name: "Counselor" },
+      };
     },
   });
 

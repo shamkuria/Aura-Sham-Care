@@ -66,7 +66,7 @@ export function useRole(userId: string | undefined) {
 
       if (fallbackRole !== "student") {
         try {
-          await supabase.rpc("set_user_role", { _user_id: userId!, _role: fallbackRole });
+          await (supabase.rpc as any)("set_user_role", { _user_id: userId!, _role: fallbackRole });
         } catch {
           // Ignore sync failures and fall back to the metadata role for UI access.
         }

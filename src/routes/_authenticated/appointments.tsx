@@ -28,7 +28,7 @@ function AppointmentsPage() {
     queryKey: ["counselors"],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_available_counselors");
+      const { data, error } = await (supabase.rpc as any)("get_available_counselors");
       if (error) throw error;
       return (data || []) as Array<{ id: string; full_name: string | null; program: string | null; email: string | null }>;
     },
@@ -38,12 +38,24 @@ function AppointmentsPage() {
     queryKey: ["appointments", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: rawAppts, error: aErr } = await supabase
         .from("appointments")
-        .select("id, scheduled_at, status, reason, counselor_id, student_id, counselor:profiles!appointments_counselor_id_fkey(full_name), student:profiles!appointments_student_id_fkey(full_name)")
+        .select("id, scheduled_at, status, reason, counselor_id, student_id")
         .order("scheduled_at", { ascending: true });
-      if (error) throw error;
-      return data;
+      if (aErr) throw aErr;
+
+      const { data: profiles, error: pErr } = await supabase
+        .from("profiles")
+        .select("id, full_name, email, program");
+      if (pErr) throw pErr;
+
+      const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
+
+      return (rawAppts || []).map((a) => ({
+        ...a,
+        student: profileMap.get(a.student_id) || { full_name: "Student" },
+        counselor: profileMap.get(a.counselor_id) || { full_name: "Counselor" },
+      }));
     },
   });
 
@@ -157,7 +169,7 @@ function AppointmentsPage() {
                       <p className="text-xs text-muted-foreground">
                         {role === "counselor"
                           ? `with ${a.student?.full_name ?? "student"}`
-                          : `with ${a.counselor?.full_name ?? "counselor"}`}
+                          : `with ${a.counselor?.full_name || counselors.find((c: any) => c.id === a.counselor_id)?.full_name || "Counselor"}`}
                         {a.reason && ` · ${a.reason}`}
                       </p>
                     </div>

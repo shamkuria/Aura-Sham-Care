@@ -58,7 +58,8 @@ async function requireAdminUser(request: Request | undefined) {
 }
 
 export const updateUserRole = createServerFn({ method: "POST" }).handler(
-  async ({ data, request }) => {
+  async (ctx: any) => {
+    const { data, request } = ctx ?? {};
     const payload = (data ?? {}) as { userId?: string; role?: AppRole };
     const { userId, role } = payload;
 
@@ -87,7 +88,8 @@ export const updateUserRole = createServerFn({ method: "POST" }).handler(
 );
 
 export const provisionCounselor = createServerFn({ method: "POST" }).handler(
-  async ({ data, request }) => {
+  async (ctx: any) => {
+    const { data, request } = ctx ?? {};
     const payload = (data ?? {}) as { email?: string; fullName?: string };
     const email = payload.email?.trim().toLowerCase();
     const fullName = payload.fullName?.trim();
