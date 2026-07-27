@@ -4,6 +4,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
@@ -67,11 +68,11 @@ function ResetPasswordPage() {
         <form onSubmit={handleUpdate} className="space-y-4 mt-6">
           <div className="space-y-1.5">
             <Label htmlFor="rp-password">New password</Label>
-            <Input id="rp-password" name="password" type="password" autoComplete="new-password" required minLength={6} disabled={!ready} />
+            <PasswordInput id="rp-password" name="password" autoComplete="new-password" required minLength={6} disabled={!ready} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="rp-confirm">Confirm password</Label>
-            <Input id="rp-confirm" name="confirm" type="password" autoComplete="new-password" required minLength={6} disabled={!ready} />
+            <PasswordInput id="rp-confirm" name="confirm" autoComplete="new-password" required minLength={6} disabled={!ready} />
           </div>
           <Button type="submit" disabled={loading || !ready} className="w-full">
             {loading ? "Updating…" : "Update password"}

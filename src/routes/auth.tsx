@@ -4,6 +4,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
@@ -207,10 +208,9 @@ function AuthPage() {
                         Forgot password?
                       </button>
                     </div>
-                    <Input
+                    <PasswordInput
                       id="in-password"
                       name="password"
-                      type="password"
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -267,7 +267,7 @@ function AuthPage() {
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="up-password">Password</Label>
-                    <Input id="up-password" name="password" type="password" autoComplete="new-password" required minLength={6} />
+                    <PasswordInput id="up-password" name="password" autoComplete="new-password" required minLength={6} />
                   </div>
                   <Button type="submit" disabled={loading} className="w-full">
                     {loading ? "Creating…" : "Create student account"}
