@@ -34,6 +34,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"tabs" | "forgot">("tabs");
+  const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -47,11 +48,22 @@ function AuthPage() {
     const parsed = signInSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword(parsed.data);
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Welcome back.");
-    navigate({ to: "/dashboard", replace: true });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+      if (error) {
+        throw error;
+      }
+      if (!data.session) {
+        throw new Error("Unable to create a session for this account.");
+      }
+      toast.success("Welcome back.");
+      navigate({ to: "/dashboard", replace: true });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unable to sign in right now.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
@@ -64,18 +76,31 @@ function AuthPage() {
     });
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { full_name: parsed.data.full_name },
-      },
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Student account created. Signing you in…");
-    navigate({ to: "/dashboard", replace: true });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/dashboard`,
+          data: { full_name: parsed.data.full_name },
+        },
+      });
+      if (error) {
+        throw error;
+      }
+      if (!data.session) {
+        toast.success("Account created. Please check your email to confirm your account.");
+        setActiveTab("signin");
+        return;
+      }
+      toast.success("Student account created. Signing you in…");
+      navigate({ to: "/dashboard", replace: true });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unable to create the account right now.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleForgot(e: React.FormEvent<HTMLFormElement>) {
@@ -141,7 +166,7 @@ function AuthPage() {
               </button>
             </form>
           ) : (
-            <Tabs defaultValue="signin">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "signin" | "signup")}> 
               <TabsList className="w-full grid grid-cols-2">
                 <TabsTrigger value="signin">Sign in</TabsTrigger>
                 <TabsTrigger value="signup">Create student account</TabsTrigger>

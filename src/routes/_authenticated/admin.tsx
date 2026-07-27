@@ -76,7 +76,10 @@ function AdminPage() {
       const { data, error } = await supabase
         .from("user_roles")
         .select("user_id, role, profiles:profiles!user_roles_user_id_fkey(full_name, email, created_at)");
-      if (error) throw error;
+      if (error) {
+        console.warn("Unable to load admin users", error);
+        return [];
+      }
       return data;
     },
   });
@@ -88,7 +91,10 @@ function AdminPage() {
         .from("mood_entries")
         .select("mood, logged_at")
         .gte("logged_at", since);
-      if (error) throw error;
+      if (error) {
+        console.warn("Unable to load mood data", error);
+        return [];
+      }
       return data;
     },
   });
@@ -100,7 +106,10 @@ function AdminPage() {
         .from("assessments")
         .select("severity, created_at")
         .gte("created_at", since);
-      if (error) throw error;
+      if (error) {
+        console.warn("Unable to load assessment data", error);
+        return [];
+      }
       return data;
     },
   });
@@ -111,7 +120,10 @@ function AdminPage() {
       const { data, error } = await supabase
         .from("appointments")
         .select("status, scheduled_at");
-      if (error) throw error;
+      if (error) {
+        console.warn("Unable to load appointments", error);
+        return [];
+      }
       return data;
     },
   });

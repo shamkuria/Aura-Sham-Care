@@ -30,7 +30,10 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
   const currentPath = useRouterState({ select: (r) => r.location.pathname });
   const navigate = useNavigate();
 
-  const items = NAV.filter((i) => (role ? i.roles.includes(role) : i.roles.includes("student")));
+  const items = NAV.filter((i) => {
+    if (!role) return i.roles.includes("student");
+    return i.roles.includes(role);
+  });
 
   async function signOut() {
     await supabase.auth.signOut();

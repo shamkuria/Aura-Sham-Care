@@ -62,15 +62,17 @@ export function useRole(userId: string | undefined) {
         | AppRole
         | undefined;
 
-      if (metadataRole && metadataRole !== "student") {
+      const fallbackRole: AppRole = metadataRole && metadataRole !== "student" ? metadataRole : "student";
+
+      if (fallbackRole !== "student") {
         try {
-          await supabase.rpc("set_user_role", { _user_id: userId!, _role: metadataRole });
+          await supabase.rpc("set_user_role", { _user_id: userId!, _role: fallbackRole });
         } catch {
           // Ignore sync failures and fall back to the metadata role for UI access.
         }
       }
 
-      return metadataRole ?? "student";
+      return fallbackRole;
     },
   });
 }
