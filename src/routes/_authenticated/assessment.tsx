@@ -35,7 +35,7 @@ function scoreSeverity(score: number) {
   if (score <= 9) return { label: "Mild", copy: "Some symptoms to notice. Consider journaling or a resource from the hub this week." };
   if (score <= 14) return { label: "Moderate", copy: "Consider booking a session with a counselor to talk things through." };
   if (score <= 19) return { label: "Moderately severe", copy: "We recommend scheduling a counseling session soon." };
-  return { label: "Severe", copy: "Please reach out today. Call/text 988 or book a same-day session." };
+  return { label: "Severe", copy: "Please reach out today. Call 1199 for Kenya Red Cross emergency support or book a same-day session." };
 }
 
 function AssessmentPage() {

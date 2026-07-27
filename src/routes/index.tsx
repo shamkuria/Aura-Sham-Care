@@ -77,7 +77,7 @@ function Landing() {
       </main>
 
       <footer className="max-w-6xl mx-auto px-6 py-8 text-xs text-muted-foreground border-t border-border">
-        In crisis? Call or text <span className="font-medium text-foreground">988</span> — free, confidential, 24/7.
+        In crisis? Call <span className="font-medium text-foreground">1199</span> — Kenya Red Cross emergency support.
       </footer>
     </div>
   );

@@ -108,7 +108,7 @@ function AuthPage() {
             Students sign up freely. Counselors and administrators are provisioned by campus staff.
           </p>
         </div>
-        <p className="text-xs text-primary-foreground/60">In crisis, call or text 988 — 24/7 support.</p>
+        <p className="text-xs text-primary-foreground/60">In crisis, call 1199 — Kenya Red Cross emergency support.</p>
       </div>
 
       <div className="flex items-center justify-center p-6 md:p-10">

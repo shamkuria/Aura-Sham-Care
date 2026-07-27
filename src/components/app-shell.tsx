@@ -77,7 +77,7 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
               <p className="text-[11px] font-mono uppercase tracking-wider text-primary/70">Crisis Support</p>
             </div>
             <p className="text-xs text-primary/80 leading-relaxed">
-              In crisis? Call or text <span className="font-semibold">988</span> — 24/7.
+              In crisis? Call <span className="font-semibold">1199</span> — Kenya Red Cross emergency support.
             </p>
           </div>
           <button

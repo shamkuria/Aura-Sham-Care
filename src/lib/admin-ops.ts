@@ -5,6 +5,9 @@ import type { Database } from "@/integrations/supabase/types";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
 
+const DEFAULT_ADMIN_EMAIL = "wanguijane1336@gmail.com";
+const DEFAULT_ADMIN_NAME = "Jane Wangui Kuria";
+
 async function requireAdminUser(request: Request | undefined) {
   const authHeader = request?.headers.get("Authorization");
   const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;

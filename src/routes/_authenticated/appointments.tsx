@@ -26,13 +26,11 @@ function AppointmentsPage() {
 
   const { data: counselors = [] } = useQuery({
     queryKey: ["counselors"],
+    enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("user_id, profiles:profiles!user_roles_user_id_fkey(id, full_name, program)")
-        .eq("role", "counselor");
+      const { data, error } = await supabase.rpc("get_available_counselors");
       if (error) throw error;
-      return (data || []).map((r: any) => r.profiles).filter(Boolean);
+      return (data || []) as Array<{ id: string; full_name: string | null; program: string | null; email: string | null }>;
     },
   });
 
@@ -96,7 +94,7 @@ function AppointmentsPage() {
               <h2 className="text-sm font-medium">Available counselors</h2>
               {counselors.length === 0 && (
                 <div className="p-6 bg-surface rounded-2xl ring-1 ring-black/5 text-sm text-muted-foreground">
-                  No counselors have joined yet. Ask a counselor to register with the "Counselor" role.
+                  No counselors are currently available. Ask the campus counseling team to provision a counselor account or refresh the page after they sign in.
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
