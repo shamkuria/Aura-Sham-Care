@@ -1,21 +1,57 @@
-# Routes
+# Routing guide
 
-TanStack Start uses **file-based routing**. Every `.tsx` file in this directory
-defines a route. Do **not** create `src/pages/`, `src/routes/_app/index.tsx`, or
-`app/layout.tsx` — those are Next.js / Remix conventions. The only root layout
-is `src/routes/__root.tsx`.
+This directory contains the app’s file-based routes. In TanStack Start, each route is defined by a file in this folder, and the router generates the route tree automatically.
 
-## Conventions
+## Core routing rules
 
-| File | URL |
-| --- | --- |
-| `index.tsx` | `/` |
-| `about.tsx` | `/about` |
-| `users/index.tsx` | `/users` |
-| `users/$id.tsx` | `/users/:id` (dynamic — bare `$`, no curly braces) |
-| `posts/{-$category}.tsx` | `/posts/:category?` (optional segment) |
-| `files/$.tsx` | `/files/*` (splat — read via `_splat` param, never `*`) |
-| `_layout.tsx` | layout route (renders children via `<Outlet />`) |
-| `__root.tsx` | app shell — wraps every page; preserve `<Outlet />` |
+- Keep route files inside this folder.
+- Use the file name to define the URL path.
+- Do not create app router patterns from other frameworks such as Next.js page folders.
+- The root layout lives in `src/routes/__root.tsx` and wraps the entire application.
 
-`routeTree.gen.ts` is auto-generated. Don't edit it by hand.
+## Route conventions
+
+| File pattern | Example URL | Purpose |
+| --- | --- | --- |
+| `index.tsx` | `/` | Home page |
+| `about.tsx` | `/about` | Standalone page |
+| `users/index.tsx` | `/users` | Collection route |
+| `users/$id.tsx` | `/users/123` | Dynamic segment route |
+| `posts/{-$category}.tsx` | `/posts/health` or `/posts` | Optional segment route |
+| `files/$.tsx` | `/files/*` | Catch-all route |
+| `_layout.tsx` | Nested layout | Shared layout for child routes |
+| `__root.tsx` | Global shell | Root application wrapper |
+
+## Important notes
+
+- `routeTree.gen.ts` is generated automatically and should not be edited manually.
+- Route files should remain simple and focused on composition.
+- Use shared components and logic in `src/components`, `src/lib`, and related folders instead of embedding too much logic directly in route files.
+
+## Role-based route structure
+
+The authenticated portion of the app is organized under the protected route group and uses role-aware access patterns. Keep the route logic aligned with the app’s permissions model so students, counselors, and administrators see the appropriate experience.
+
+## Example workflow
+
+When adding a new page:
+
+1. Create the route file in `src/routes`.
+2. Apply the correct route naming pattern.
+3. Add any necessary layout or parent grouping.
+4. Connect the page to the relevant navigation or user flow.
+5. Validate that auth and role checks still behave correctly.
+
+## Common pitfalls
+
+- Creating `src/pages` or similar framework-specific directories by mistake
+- Editing generated route files by hand
+- Adding route logic that bypasses the project’s role-based access model
+- Mixing layout and feature logic in a way that makes route files hard to maintain
+
+## Related files
+
+- `src/router.tsx` — router setup and configuration
+- `src/routeTree.gen.ts` — generated route tree
+- `src/routes/__root.tsx` — root application shell
+- `src/routes/_authenticated/*` — protected application routes

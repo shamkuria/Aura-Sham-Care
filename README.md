@@ -1,197 +1,323 @@
-# Aura Care (Shamcare) - University Mental Health & Counseling Support Platform
+# Aura Care
 
-Aura Care is a comprehensive, confidential, and role-based student mental health tracking, counseling, and crisis response web platform designed for university campuses across Kenya. The application connects students, campus counselors, and university administrators in a unified ecosystem tailored for academic wellbeing, mood tracking, self-assessment screeners, appointment scheduling, and emergency crisis intervention.
+Aura Care is a university mental health and counseling platform designed to help students, counselors, and administrators support wellbeing in a secure, structured, and accessible way.
 
----
+The application combines mood tracking, clinical assessments, counseling workflows, crisis support resources, and admin oversight into one role-aware system for campus wellbeing management.
 
-## Languages Used in System Development
+## Why Aura Care
 
-Aura Care is engineered using a robust multi-language technology stack. Each language fulfills a specific architectural layer, from database definition and backend logic to frontend user experience and deployment automation:
+Students often need a safe and simple way to:
+- track their mood over time
+- complete mental health check-ins
+- request support or counseling appointments
+- access helpful resources and crisis information
 
-### 1. TypeScript (.ts, .tsx)
-- **Role**: Primary application logic, server functions, route handling, state management, and component architecture.
-- **Details from Scratch to Production**:
-  - Used across the entire full-stack codebase (`src/`) to ensure end-to-end type safety.
-  - Combines standard TypeScript logic (`.ts`) for utility functions, custom React hooks (`use-auth.ts`), and Supabase API abstractions with React JSX (`.tsx`) for building reactive UI components.
-  - Powering TanStack Start **Server Functions** (`src/lib/admin-ops.ts`) to execute privileged backend RPC calls securely on the server.
-  - Enables strict static type-checking (`npx tsc --noEmit`) during build verification to eliminate runtime type errors before production deployment.
+Counselors and administrators also need a clean workflow to:
+- review appointment requests
+- manage caseloads and student communication
+- monitor trends and system activity
+- support students without compromising privacy or data security
 
-### 2. Structured Query Language - SQL & PL/pgSQL
-- **Role**: Relational database schema design, security enforcement, automated triggers, and query processing.
-- **Details from Scratch to Production**:
-  - Located under `supabase/migrations/` to version-control the database evolution from initial table definitions to final production policies.
-  - Enforces **Row Level Security (RLS)** policies on all tables (`profiles`, `mood_entries`, `assessments`, `appointments`, `session_notes`, `feedback`), ensuring users only access authorized data at the database level.
-  - Written in **PL/pgSQL** for stored procedures and triggers (such as `handle_new_user()` and `has_role()`) that execute directly within the PostgreSQL engine for atomic user provisioning and role verification.
+## Product overview
 
-### 3. Cascading Style Sheets - CSS3 (Tailwind CSS v4 Engine)
-- **Role**: Visual design system, layout orchestration, typography, animations, and dark/light theme management.
-- **Details from Scratch to Production**:
-  - Defined in `src/styles.css` using modern CSS custom properties (variables) for theme tokens (primary colors, background accents, muted borders, HSL values).
-  - Integrates **Tailwind CSS v4** utility classes within JSX components to build responsive layouts, glassmorphism overlays, custom scrollbars, micro-animations (`animate-fade-up`), and mobile navigation shells.
-  - Guarantees high visual contrast, accessibility, and visual presentation across mobile and desktop viewports.
+Aura Care is built for campuses that want a professional, privacy-conscious wellbeing platform with clear role boundaries and a strong user experience.
 
-### 4. HyperText Markup Language - HTML5
-- **Role**: Document structure, accessibility semantics, DOM element hierarchy, and SEO meta tags.
-- **Details from Scratch to Production**:
-  - Rendered dynamically via React JSX templates into semantic HTML5 structures (`<header>`, `<main>`, `<nav>`, `<aside>`, `<section>`, `<article>`, `<footer>`).
-  - Manages application metadata, viewport rules for mobile devices, OpenGraph sharing properties, and accessibility attributes (`aria-*`, keyboard navigation targets, semantic headings).
+### Core user roles
 
-### 5. JavaScript Object Notation - JSON
-- **Role**: Application configuration, package manifest declarations, API data transfer, and component metadata.
-- **Details from Scratch to Production**:
-  - Powers `package.json` for dependency version management, project scripts (`dev`, `build`, `preview`), and environment configurations.
-  - Configures compiler options in `tsconfig.json` and UI primitive mappings in `components.json`.
-  - Serves as the universal data serialization format for client-server HTTP REST and Supabase WebSocket payloads.
+- Student: mood tracking, self-assessments, appointment requests, educational resources
+- Counselor: appointment management, student support, session workflow
+- Administrator: user management, role provisioning, reporting, system oversight
 
-### 6. Tom's Obvious Minimal Language - TOML
-- **Role**: Runtime environment and CLI tool configuration.
-- **Details from Scratch to Production**:
-  - Used in `supabase/config.toml` to define local database container ports, authentication parameters, API endpoints, and storage settings.
-  - Used in `bunfig.toml` to configure Bun package manager runtime behaviors and module resolution preferences.
+## Key features
 
-### 7. Shell Scripting & Command Languages (PowerShell / Bash)
-- **Role**: CLI workflow automation, environment setup, build pipeline execution, and deployment verification.
-- **Details from Scratch to Production**:
-  - Drives operational scripts for package installation, environment variable synchronization, Supabase migration applications, build bundling (`vite build`), and local preview orchestration.
+- Role-based access and secure user management
+- Daily mood check-ins with trend reporting
+- Mental health screening and wellbeing assessment flow
+- Counselor appointment scheduling and status handling
+- Support resources and emergency contact information
+- Responsive design for web and mobile usage
+- Supabase-powered data layer with database-level access controls
 
----
+## UI walkthrough
 
-## Core System Architecture and Role-Based Portals
+The product experience is structured around a clear, low-friction flow for each user type. The screens below highlight how the platform supports student support and operational visibility.
 
-Aura Care enforces strict Role-Based Access Control (RBAC) powered by Supabase Row Level Security (RLS) policies and database functions. The platform provides three specialized interfaces:
+### 1. Landing page
 
-### 1. Student Portal
-The student interface is designed as an accessible, calm, and private space for daily mental health management:
-- **Daily Mood Check-Ins**: Log daily emotional states with notes and review 14-day and 30-day interactive trend analytics.
-- **Mental Health Screeners**: Perform educational self-assessments (incorporating GAD-2 / PHQ-2 screening logic) with instant severity score feedback and care guidance.
-- **Appointment Scheduling**: Browse available campus counselors, request counseling sessions, and track appointment statuses (Requested, Confirmed, Cancelled, Completed).
-- **Interactive Resource Hub**: Access curated campus coping articles, exam stress strategies, grounding exercises, and direct 24/7 emergency hotline dialers (e.g. Kenya Red Cross 1199, Campus Security 0794424861).
-- **Post-Session Feedback**: Submit confidential session ratings and comments to assist the counseling administration in improving care quality.
+The landing experience presents the product’s purpose and sets the tone for a calm, supportive digital environment.
 
-### 2. Counselor Portal
-An administrative and clinical workspace for campus counselors and therapists:
-- **Client Roster and Schedules**: View incoming student appointment requests, confirm session times, manage cancellations, and log completed visits.
-- **Confidential Session Notes**: Draft and store clinical session notes protected by database-level security policies that prevent student visibility.
-- **Student Profile Insights**: Review student contact info, emergency contacts, and past assessment histories to prepare for counseling sessions.
+- value proposition for students and campus wellbeing teams
+- reassuring visual direction and clear action paths
+- onboarding entry to sign in or create an account
 
-### 3. Administrator Dashboard
-A centralized management console for university administrators:
-- **Anonymized System Analytics**: Monitor campus-wide wellbeing trends, assessment severity distributions, and mood entry volume without compromising individual student privacy.
-- **Role Provisioning**: Dynamically assign and update user roles (Student, Counselor, Admin).
-- **Staff Onboarding**: Provision counselor credentials and manage active campus staff accounts.
+Screenshot placeholder:
 
----
+```md
+![Aura Care landing page](./public/landing-page.png)
+```
 
-## Responsive Layout and Mobile Optimization
+### 2. Authentication and account access
 
-Aura Care features a full-bleed, responsive design optimized for mobile phones, tablets, and desktop displays:
-- **Desktop Layout**: Fixed side-navigation bar (`AppShell`) providing persistent access to core portal modules.
-- **Mobile Navigation**: Sticky top header with a slide-out drawer (`Sheet`) containing all role-specific navigation links, crisis support banners, and profile controls.
-- **Mobile Quick-Access Bar**: Fixed bottom navigation bar enabling one-tap access to primary portal pages on handheld devices.
+Users sign in or create access through a simple account flow tailored to the campus environment.
 
----
+- secure sign-in experience
+- role-aware access after authentication
+- support for password reset and account recovery paths
 
-## Technology Stack
+Screenshot placeholder:
 
-- **Full-Stack Framework**: TanStack Start (React full-stack SSR framework with TanStack Router)
-- **Frontend Library**: React 19, TypeScript, Tailwind CSS, Radix UI Primitives, Lucide Icons, Recharts
-- **Database & Authentication**: Supabase (PostgreSQL, Row Level Security, Custom Triggers, Database RPCs)
-- **State Management & Fetching**: TanStack React Query v5
-- **Validation**: Zod schema validation
-- **Build & Development Tools**: Vite, Bun / npm, ESLint, Prettier
+```md
+![Authentication screen](./public/auth-screen.png)
+```
 
----
+### 3. Student dashboard
 
-## Repository Structure
+The student dashboard acts as the central space for everyday check-ins and support.
+
+- mood check-in controls
+- recent wellbeing trends
+- access to appointments, assessments, and resources
+- a calm, mobile-friendly interface optimized for daily use
+
+Screenshot placeholder:
+
+```md
+![Student dashboard](./public/student-dashboard.png)
+```
+
+### 4. Mood tracking and trends
+
+Students can log emotional state and review patterns over time to better understand their wellbeing.
+
+- daily mood logging
+- historical charting of mood trends
+- quick reflection on recent momentum or changes in mental wellbeing
+
+Screenshot placeholder:
+
+```md
+![Mood tracking view](./public/mood-tracker.png)
+```
+
+### 5. Mental health assessment flow
+
+The assessment experience helps students reflect on their current wellbeing without feeling overwhelmed.
+
+- guided questionnaires
+- immediate scoring and summary feedback
+- structured suggestions for next steps or support
+
+Screenshot placeholder:
+
+```md
+![Assessment flow](./public/assessment-flow.png)
+```
+
+### 6. Appointments and counseling requests
+
+Students can request support and counselors can review, confirm, or update requests.
+
+- counselor selection and scheduling
+- appointment status tracking
+- clear workflow between student and counselor teams
+
+Screenshot placeholder:
+
+```md
+![Appointments screen](./public/appointments-screen.png)
+```
+
+### 7. Counselor portal
+
+The counselor workspace is designed for confidential student support and efficient workflow management.
+
+- review assigned appointments
+- update status and next actions
+- support case management in a single operational view
+
+Screenshot placeholder:
+
+```md
+![Counselor portal](./public/counselor-portal.png)
+```
+
+### 8. Administrator dashboard
+
+Administrators have a system-level view to monitor operations, users, and program health.
+
+- role management and provisioning
+- reporting and wellbeing trends
+- oversight of active users and counselors
+
+Screenshot placeholder:
+
+```md
+![Admin dashboard](./public/admin-dashboard.png)
+```
+
+### 9. Resource and crisis support center
+
+The support center ensures students can find actionable help when they need it most.
+
+- emergency and support line access
+- wellbeing articles and guidance
+- calm, direct information architecture for sensitive moments
+
+Screenshot placeholder:
+
+```md
+![Support resources page](./public/resources-page.png)
+```
+
+## Tech stack
+
+- Frontend: React, TypeScript, TanStack Router, Tailwind CSS
+- Server/runtime: TanStack Start, Vite
+- Data/auth: Supabase, PostgreSQL, Row Level Security
+- Validation: Zod
+- UI primitives: Radix UI, Lucide icons, Recharts
+
+## Project structure
 
 ```text
-├── .agents/               # Custom workspace skills and instructions
-├── public/                # Public visual assets, favicons, and hero banner graphics
-│   ├── kenyan-students.png
-│   ├── kenyan-students-continental.png
-│   └── campus-counseling-ambiance.png
+.
+├── public/                     # Static assets and branding files
+├── scripts/                   # Utility scripts
 ├── src/
-│   ├── components/
-│   │   ├── app-shell.tsx  # Responsive navigation shell (Desktop Sidebar + Mobile Drawer & Bottom Bar)
-│   │   └── ui/            # Reusable Radix UI & Tailwind CSS components
-│   ├── integrations/
-│   │   └── supabase/      # Supabase client, server initialization, and TypeScript types
-│   ├── lib/
-│   │   ├── admin-ops.ts   # Secure server functions for administrative user management
-│   │   ├── use-auth.ts    # React hooks for authentication, user profiles, and roles
-│   │   └── utils.ts       # UI class merging utility helpers
-│   ├── routes/
-│   │   ├── _authenticated/# Protected routes (Dashboard, Assessment, Appointments, Resources, Admin, Counselor)
-│   │   ├── auth.tsx       # Authentication view (Sign in, Account creation, Password recovery notice)
-│   │   ├── index.tsx      # Full-bleed landing page featuring campus hero visual assets
-│   │   └── __root.tsx     # TanStack Router root layout configuration
-│   ├── server.ts          # Server-side rendering entry point
-│   ├── start.ts           # Middleware and router initialization
-│   └── styles.css         # Custom CSS tokens and animations
-└── supabase/
-    └── migrations/        # SQL schema definitions, database triggers, RLS policies, and RPC functions
+│   ├── components/            # Shared UI and shell layout
+│   ├── hooks/                 # Reusable frontend hooks
+│   ├── integrations/          # External service integrations
+│   │   └── supabase/          # Supabase client and types
+│   ├── lib/                   # App logic, utilities, and server-side helpers
+│   ├── routes/                # File-based routing structure
+│   ├── router.tsx             # Router configuration
+│   ├── server.ts              # Server bootstrap
+│   ├── start.ts               # App startup configuration
+│   ├── styles.css             # Global styling and theme tokens
+│   └── routeTree.gen.ts       # Generated route tree
+├── supabase/
+│   ├── config.toml            # Supabase local config
+│   └── migrations/            # SQL schema, policies, and migration history
+├── AGENTS.md                  # Local project guidance
+├── README.md                  # Product and developer documentation
+├── package.json               # Scripts and dependency configuration
+├── pnpm-lock.yaml             # Lockfile for consistent installs
+├── bunfig.toml                # Bun runtime configuration
+├── components.json            # UI component metadata
+├── tsconfig.json              # TypeScript configuration
+├── vite.config.ts             # Vite configuration
+├── eslint.config.js           # Linting rules
+├── public/manifest.webmanifest # PWA manifest
+└── ...
 ```
 
----
-
-## Database Architecture and Security Standards
-
-### 1. Row Level Security (RLS)
-Security policies strictly govern data access at the database level:
-- **Profiles**: Users can read and update their own profiles. Counselors and administrators have read access to student profiles for appointment coordination.
-- **Session Notes**: Restricted exclusively to the authoring counselor. Students cannot read session notes under any condition.
-- **Anonymized Metrics**: Administrators access system analytics via aggregate queries that exclude personal identifiers.
-
-### 2. Automated User Provisioning Trigger
-A PostgreSQL trigger (`on_auth_user_created`) automatically executes on user signup to populate the `profiles` table and assign the default `'student'` role in `user_roles`.
-
-### 3. Password and Credential Safety
-- In compliance with data protection standards (CWE-532 and OWASP guidelines), plain-text passwords are never logged, stored in cleartext, or displayed in administrative logs.
-- Password recovery and credentials support instructions guide users to contact campus administrative and support staff directly.
-
----
-
-## Local Development and Setup
+## Getting started
 
 ### Prerequisites
-- Node.js (v18 or higher) or Bun
-- Supabase project (Cloud instance or local Supabase CLI setup)
 
-### Environment Configuration
-Create a `.env` file in the project root directory with your Supabase credentials:
+Before running the project locally, make sure you have:
+- Node.js 18+ or Bun
+- pnpm or npm available
+- A Supabase project configured
+- Access to project environment variables
 
-```env
-SUPABASE_URL="https://your-supabase-project.supabase.co"
-SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
-SUPABASE_SERVICE_ROLE_KEY="your-supabase-service-role-key"
-```
+### Install dependencies
 
-### Installation
-
-1. Install project dependencies:
-   ```bash
-   npm install
-   ```
-   *or using Bun:*
-   ```bash
-   bun install
-   ```
-
-2. Start the local development server:
-   ```bash
-   npm run dev
-   ```
-
-3. Open your browser and navigate to `http://localhost:3000`.
-
-### Production Build Verification
-
-To verify type safety and build the production bundle:
 ```bash
-npm run build
+pnpm install
 ```
 
-To preview the built application:
+If you prefer npm:
+
 ```bash
-npm run preview
+npm install
 ```
+
+### Environment setup
+
+Create a local environment file based on your deployment setup and provide the required Supabase values.
+
+```bash
+copy .env.example .env
+```
+
+Then update the values for:
+- Supabase URL
+- publishable key
+- service role key
+- any additional local configuration needed by the app
+
+### Start the app locally
+
+```bash
+pnpm dev
+```
+
+The app usually runs at:
+
+```text
+http://localhost:3000
+```
+
+## Available scripts
+
+```bash
+dev          Start the local development server
+build        Create a production build
+preview      Preview the production build locally
+lint         Run ESLint checks
+format       Format the source files with Prettier
+```
+
+## Development workflow
+
+Use the repository in a straightforward workflow:
+
+1. Create a feature branch.
+2. Make small, focused changes.
+3. Validate locally with the relevant checks.
+4. Keep database migrations and application logic aligned.
+5. Update documentation when behavior changes.
+
+### Important project guidance
+
+- Keep changes intentional and easy to review.
+- Do not rewrite shared git history.
+- If you add or change database tables or auth behavior, update the related migration and route logic together.
+- Validate the app before shipping.
+
+## Security and privacy
+
+This project handles sensitive wellbeing data. In practice, that means:
+- access must be role-based and restricted
+- secrets and production credentials should never be committed
+- database policies should remain the first defense for data access
+- user data should be handled with confidentiality in mind at every layer
+
+## Deployment notes
+
+Production deployment should include:
+- valid environment variables for all services
+- secure secret management
+- database migration handling
+- monitoring and error reporting
+- a review of access rules for student, counselor, and admin roles
+
+## Contributing
+
+Contributions are welcome. Keep pull requests focused and consistent with the project’s architecture and UX standards.
+
+Before submitting work:
+- verify the app still builds locally
+- run the relevant validation commands
+- document any user-facing changes
+- keep the PR scoped to one concern whenever possible
+
+## License
+
+This project is distributed under the repository’s applicable license. See the project license file for terms and usage details.
+
+## Support
+
+For setup or implementation questions, use the project’s preferred internal communication or support channel and reference the relevant routes, schema changes, and deployment configuration involved.
+
